@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SoukDZ — Supermarché Intelligent</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a6b3c;
+    --green-light: #2d9158;
+    --green-pale: #e8f5ee;
+    --gold: #c9a84c;
+    --gold-light: #f0d98a;
+    --cream: #faf8f3;
+    --dark: #1a1a1a;
+    --gray: #6b7280;
+    --gray-light: #f3f4f6;
+    --white: #ffffff;
+    --red: #e53e3e;
+    --blue: #3b82f6;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 48px rgba(0,0,0,0.14);
+    --radius: 16px;
+    --radius-sm: 8px;
+    --sidebar-w: 260px;
+    --topbar-h: 64px;
+    --bottomnav-h: 64px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--dark); overflow-x:hidden; }
+
+  ::-webkit-scrollbar { width:4px; }
+  ::-webkit-scrollbar-track { background:var(--cream); }
+  ::-webkit-scrollbar-thumb { background:var(--green-light); border-radius:3px; }
+
+  .screen { display:none; min-height:100vh; }
+  .screen.active { display:block; }
+
+  /* ═══ LOGIN ═══ */
+  #screen-login {
+    background:linear-gradient(135deg,#0d3d22 0%,#1a6b3c 50%,#2d9158 100%);
+    display:flex; align-items:center; justify-content:center;
+    min-height:100vh; position:relative; overflow:hidden; padding:16px;
+  }
+  #screen-login .bg-pattern {
+    position:absolute; inset:0;
+    background-image:radial-gradient(circle at 20% 20%,rgba(201,168,76,.15) 0%,transparent 50%),
+                     radial-gradient(circle at 80% 80%,rgba(255,255,255,.05) 0%,transparent 50%);
+  }
+  #screen-login .bg-circles span {
+    position:absolute; border-radius:50%; border:1px solid rgba(255,255,255,.08);
+    animation:float 8s ease-in-out infinite;
+  }
+  #screen-login .bg-circles span:nth-child(1){width:300px;height:300px;top:-80px;right:-80px;}
+  #screen-login .bg-circles span:nth-child(2){width:200px;height:200px;bottom:40px;left:-60px;animation-delay:2s;}
+  #screen-login .bg-circles span:nth-child(3){width:120px;height:120px;top:50%;left:30%;animation-delay:4s;}
+  @keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-20px) scale(1.03)}}
+
+  .login-box {
+    position:relative; z-index:2; background:rgba(255,255,255,.97);
+    border-radius:20px; padding:32px 24px; width:100%; max-width:420px;
+    box-shadow:0 32px 80px rgba(0,0,0,.3); animation:slideUp .6s ease;
+  }
+  @keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+
+  .login-logo { text-align:center; margin-bottom:28px; }
+  .login-logo .logo-icon {
+    width:56px; height:56px; background:var(--green); border-radius:14px;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:24px; margin-bottom:10px; box-shadow:0 8px 24px rgba(26,107,60,.3);
+  }
+  .login-logo h1 { font-family:'Playfair Display',serif; font-size:28px; color:var(--green); font-weight:900; }
+  .login-logo p { color:var(--gray); font-size:13px; margin-top:4px; }
+
+  .tabs { display:flex; background:var(--gray-light); border-radius:10px; padding:4px; margin-bottom:24px; }
+  .tab-btn {
+    flex:1; padding:9px; border:none; background:transparent;
+    border-radius:7px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500;
+    color:var(--gray); cursor:pointer; transition:all .2s;
+  }
+  .tab-btn.active { background:var(--white); color:var(--green); box-shadow:0 2px 8px rgba(0,0,0,.1); }
+
+  .form-group { margin-bottom:16px; }
+  .form-group label { display:block; font-size:13px; font-weight:500; color:var(--dark); margin-bottom:5px; }
+  .form-group input {
+    width:100%; padding:12px 14px; border:1.5px solid #e5e7eb; border-radius:10px;
+    font-family:'DM Sans',sans-serif; font-size:14px; outline:none;
+    transition:border-color .2s; background:var(--cream);
+  }
+  .form-group input:focus { border-color:var(--green); background:white; }
+
+  .btn-primary {
+    width:100%; padding:14px; background:var(--green); color:white;
+    border:none; border-radius:12px; font-family:'DM Sans',sans-serif;
+    font-size:15px; font-weight:600; cursor:pointer; transition:all .2s;
+  }
+  .btn-primary:active { opacity:.85; transform:scale(.98); }
+
+  .supermarkets-preview { display:flex; gap:6px; margin-top:20px; justify-content:center; flex-wrap:wrap; }
+  .sm-badge {
+    padding:5px 12px; border-radius:20px; font-size:11px; font-weight:600;
+    border:1.5px solid; cursor:pointer;
+  }
+  .sm-badge.ardis{border-color:#e53e3e;color:#e53e3e;}
+  .sm-badge.uno{border-color:#3b82f6;color:#3b82f6;}
+  .sm-badge.casa{border-color:#f59e0b;color:#f59e0b;}
+  .sm-badge.carrefour{border-color:#1d4ed8;color:#1d4ed8;}
+
+  /* ═══ APP LAYOUT ═══ */
+  .app-layout { display:flex; min-height:100vh; }
+
+  /* ═══ SIDEBAR (desktop only) ═══ */
+  .sidebar {
+    width:var(--sidebar-w); background:var(--dark); position:fixed; top:0; left:0; bottom:0;
+    display:flex; flex-direction:column; z-index:200; transition:transform .3s;
+  }
+  .sidebar-logo {
+    padding:20px 16px; border-bottom:1px solid rgba(255,255,255,.08);
+    display:flex; align-items:center; gap:10px;
+  }
+  .sidebar-logo .s-icon {
+    width:36px; height:36px; background:var(--green); border-radius:9px;
+    display:flex; align-items:center; justify-content:center; font-size:16px;
+  }
+  .sidebar-logo span { font-family:'Playfair Display',serif; font-size:20px; color:white; font-weight:700; }
+
+  .sidebar-nav { flex:1; padding:12px 10px; overflow-y:auto; }
+  .nav-section-title { font-size:10px; text-transform:uppercase; letter-spacing:1.5px; color:rgba(255,255,255,.3); padding:14px 8px 6px; }
+  .nav-item {
+    display:flex; align-items:center; gap:10px; padding:10px 12px;
+    border-radius:10px; color:rgba(255,255,255,.65); cursor:pointer;
+    transition:all .2s; margin-bottom:2px; font-size:14px; font-weight:500;
+  }
+  .nav-item:hover { background:rgba(255,255,255,.07); color:white; }
+  .nav-item.active { background:var(--green); color:white; }
+  .nav-item .nav-icon { font-size:17px; width:20px; text-align:center; }
+  .nav-badge {
+    margin-left:auto; background:var(--gold); color:var(--dark);
+    font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px;
+  }
+
+  .sidebar-user {
+    padding:14px 16px; border-top:1px solid rgba(255,255,255,.08);
+    display:flex; align-items:center; gap:10px;
+  }
+  .user-avatar {
+    width:34px; height:34px; background:var(--green); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-weight:700; color:white; font-size:14px;
+  }
+  .user-info .name { color:white; font-size:13px; font-weight:600; }
+  .user-info .role { color:rgba(255,255,255,.4); font-size:11px; }
+  .logout-btn { margin-left:auto; background:none; border:none; color:rgba(255,255,255,.4); cursor:pointer; font-size:17px; }
+  .logout-btn:hover { color:white; }
+
+  /* ═══ MOBILE OVERLAY ═══ */
+  .sidebar-overlay {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.5);
+    z-index:190; backdrop-filter:blur(2px);
+  }
+
+  /* ═══ MAIN CONTENT ═══ */
+  .main-content { margin-left:var(--sidebar-w); flex:1; }
+
+  /* ═══ TOPBAR ═══ */
+  .topbar {
+    background:white; border-bottom:1px solid #eee; padding:0 20px;
+    height:var(--topbar-h); display:flex; align-items:center; gap:12px;
+    position:sticky; top:0; z-index:50; box-shadow:0 1px 8px rgba(0,0,0,.05);
+  }
+  .hamburger-btn {
+    display:none; background:none; border:none; font-size:22px;
+    cursor:pointer; padding:4px; color:var(--dark);
+  }
+  .topbar h2 { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .topbar-search {
+    display:flex; align-items:center; gap:8px;
+    background:var(--gray-light); border-radius:10px; padding:8px 12px; flex:1; max-width:260px;
+  }
+  .topbar-search input {
+    border:none; background:transparent; font-family:'DM Sans',sans-serif;
+    font-size:13px; outline:none; width:100%;
+  }
+  .topbar-search .s-icon { color:var(--gray); font-size:14px; }
+  .cart-btn {
+    position:relative; background:var(--green-pale); border:none; border-radius:10px;
+    width:40px; height:40px; display:flex; align-items:center; justify-content:center;
+    font-size:18px; cursor:pointer; flex-shrink:0;
+  }
+  .cart-count {
+    position:absolute; top:-5px; right:-5px; background:var(--red); color:white;
+    font-size:10px; font-weight:700; width:18px; height:18px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .notif-btn {
+    background:var(--gray-light); border:none; border-radius:10px;
+    width:40px; height:40px; display:flex; align-items:center; justify-content:center;
+    font-size:18px; cursor:pointer; position:relative; flex-shrink:0;
+  }
+  .notif-dot { position:absolute; top:8px; right:9px; width:7px; height:7px; background:var(--red); border-radius:50%; border:2px solid white; }
+
+  /* ═══ BOTTOM NAV (mobile) ═══ */
+  .bottom-nav {
+    display:none; position:fixed; bottom:0; left:0; right:0; height:var(--bottomnav-h);
+    background:white; border-top:1px solid #eee; z-index:100;
+    justify-content:space-around; align-items:center; padding:0 4px;
+    box-shadow:0 -4px 20px rgba(0,0,0,.08);
+  }
+  .bn-item {
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    cursor:pointer; padding:8px 12px; border-radius:10px; flex:1;
+    font-size:10px; font-weight:500; color:var(--gray); transition:all .15s;
+  }
+  .bn-item .bn-icon { font-size:20px; line-height:1; position:relative; }
+  .bn-item.active { color:var(--green); }
+  .bn-badge {
+    position:absolute; top:-4px; right:-6px; background:var(--red); color:white;
+    font-size:9px; font-weight:700; width:16px; height:16px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* ═══ PAGE ═══ */
+  .page { padding:20px; }
+
+  /* ═══ AI BANNER ═══ */
+  .ai-banner {
+    background:linear-gradient(135deg,var(--green) 0%,#0d4f2a 100%);
+    border-radius:var(--radius); padding:20px; margin-bottom:20px;
+    display:flex; flex-direction:column; gap:16px; position:relative; overflow:hidden;
+  }
+  .ai-banner::before {
+    content:''; position:absolute; right:-30px; top:-30px;
+    width:150px; height:150px; background:rgba(255,255,255,.05); border-radius:50%;
+  }
+  .ai-banner-inner { display:flex; align-items:flex-start; gap:16px; }
+  .ai-icon {
+    width:48px; height:48px; background:rgba(255,255,255,.15); border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0;
+  }
+  .ai-banner-text { flex:1; position:relative; z-index:1; }
+  .ai-banner-text h3 { color:white; font-size:15px; font-weight:700; margin-bottom:4px; line-height:1.3; }
+  .ai-banner-text p { color:rgba(255,255,255,.75); font-size:12px; line-height:1.4; }
+  .ai-banner-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn-white {
+    background:white; color:var(--green); border:none; border-radius:9px;
+    padding:10px 16px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600;
+    cursor:pointer; flex:1;
+  }
+  .btn-ghost {
+    background:rgba(255,255,255,.15); color:white; border:1px solid rgba(255,255,255,.3);
+    border-radius:9px; padding:10px 16px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500;
+    cursor:pointer; flex:1;
+  }
+
+  /* ═══ SM FILTER ═══ */
+  .sm-filter { display:flex; gap:8px; margin-bottom:18px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  .sm-filter::-webkit-scrollbar { display:none; }
+  .sm-chip {
+    display:flex; align-items:center; gap:6px; padding:8px 14px;
+    border-radius:10px; font-size:13px; font-weight:600; cursor:pointer;
+    border:2px solid; transition:all .2s; white-space:nowrap; flex-shrink:0;
+  }
+  .sm-chip.all{border-color:var(--green);color:var(--green);background:var(--green-pale);}
+  .sm-chip.ardis{border-color:#e53e3e;color:#e53e3e;background:#fff5f5;}
+  .sm-chip.uno{border-color:#3b82f6;color:#3b82f6;background:#eff6ff;}
+  .sm-chip.casa{border-color:#f59e0b;color:#f59e0b;background:#fffbeb;}
+  .sm-chip.carrefour{border-color:#1d4ed8;color:#1d4ed8;background:#eff6ff;}
+  .sm-chip .chip-dot { width:7px; height:7px; border-radius:50%; }
+  .sm-chip.all .chip-dot{background:var(--green);}
+  .sm-chip.ardis .chip-dot{background:#e53e3e;}
+  .sm-chip.uno .chip-dot{background:#3b82f6;}
+  .sm-chip.casa .chip-dot{background:#f59e0b;}
+  .sm-chip.carrefour .chip-dot{background:#1d4ed8;}
+
+  /* ═══ PRODUCTS GRID ═══ */
+  .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .section-header h3 { font-size:16px; font-weight:700; }
+  .see-all { color:var(--green); font-size:13px; font-weight:600; cursor:pointer; }
+
+  .products-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  .product-card {
+    background:white; border-radius:var(--radius); overflow:hidden;
+    box-shadow:var(--shadow); cursor:pointer; position:relative;
+  }
+  .product-card .prod-img {
+    height:110px; display:flex; align-items:center; justify-content:center;
+    font-size:44px; position:relative;
+  }
+  .prod-badge {
+    position:absolute; top:8px; left:8px;
+    font-size:9px; font-weight:700; padding:3px 7px; border-radius:5px; text-transform:uppercase;
+  }
+  .prod-badge.promo{background:#fee2e2;color:var(--red);}
+  .prod-badge.new{background:#d1fae5;color:var(--green);}
+  .sm-logo-tag {
+    position:absolute; top:8px; right:8px;
+    font-size:9px; font-weight:700; padding:3px 7px; border-radius:5px;
+  }
+  .sm-logo-tag.ardis{background:#fee2e2;color:#e53e3e;}
+  .sm-logo-tag.uno{background:#dbeafe;color:#3b82f6;}
+  .sm-logo-tag.casa{background:#fef3c7;color:#f59e0b;}
+  .sm-logo-tag.carrefour{background:#dbeafe;color:#1d4ed8;}
+  .product-card .prod-info { padding:10px; }
+  .product-card .prod-name { font-weight:600; font-size:13px; margin-bottom:3px; line-height:1.3; }
+  .product-card .prod-desc { color:var(--gray); font-size:11px; margin-bottom:8px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .product-card .prod-footer { display:flex; align-items:center; justify-content:space-between; }
+  .product-card .prod-price { font-weight:700; font-size:14px; color:var(--green); }
+  .product-card .prod-price span { font-size:10px; font-weight:400; color:var(--gray); }
+  .add-btn {
+    width:28px; height:28px; background:var(--green); color:white; border:none;
+    border-radius:7px; font-size:18px; cursor:pointer; display:flex;
+    align-items:center; justify-content:center;
+  }
+
+  /* ═══ CART ═══ */
+  .cart-layout { display:flex; flex-direction:column; gap:16px; }
+  .cart-items { background:white; border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); }
+  .cart-item {
+    display:flex; align-items:center; gap:12px; padding:12px 0;
+    border-bottom:1px solid #f0f0f0;
+  }
+  .cart-item:last-child { border-bottom:none; }
+  .ci-img { width:50px; height:50px; background:var(--gray-light); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+  .ci-info { flex:1; min-width:0; }
+  .ci-name { font-weight:600; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ci-market { font-size:11px; color:var(--gray); margin-top:2px; }
+  .ci-qty { display:flex; align-items:center; gap:6px; }
+  .qty-btn {
+    width:26px; height:26px; border-radius:6px; border:1.5px solid var(--green);
+    background:white; color:var(--green); font-size:16px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-weight:700;
+  }
+  .qty-num { font-weight:700; min-width:18px; text-align:center; font-size:14px; }
+  .ci-price { font-weight:700; font-size:13px; color:var(--green); min-width:65px; text-align:right; }
+  .ci-del { background:none; border:none; color:#ccc; cursor:pointer; font-size:18px; padding:4px; }
+
+  /* Order Summary */
+  .summary-box { background:white; border-radius:var(--radius); padding:18px; box-shadow:var(--shadow); }
+  .summary-box h3 { font-size:16px; font-weight:700; margin-bottom:16px; }
+  .summary-row { display:flex; justify-content:space-between; margin-bottom:10px; font-size:14px; }
+  .summary-row.total { font-weight:700; font-size:15px; padding-top:10px; border-top:2px solid var(--green-pale); margin-top:6px; }
+  .summary-row.total .amount { color:var(--green); font-size:17px; }
+
+  .delivery-options { margin:16px 0; }
+  .delivery-options h4 { font-size:13px; font-weight:600; margin-bottom:10px; }
+  .del-option {
+    border:2px solid #e5e7eb; border-radius:12px; padding:12px; margin-bottom:8px;
+    cursor:pointer; display:flex; align-items:center; gap:10px;
+  }
+  .del-option.selected { border-color:var(--green); background:var(--green-pale); }
+  .del-icon { font-size:22px; flex-shrink:0; }
+  .del-info { flex:1; }
+  .del-name { font-weight:600; font-size:13px; }
+  .del-desc { font-size:11px; color:var(--gray); margin-top:2px; }
+  .del-price { font-weight:700; color:var(--green); font-size:13px; }
+  .radio-dot {
+    width:16px; height:16px; border-radius:50%; border:2px solid #ccc;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .del-option.selected .radio-dot { border-color:var(--green); }
+  .del-option.selected .radio-dot::after { content:''; width:7px; height:7px; background:var(--green); border-radius:50%; display:block; }
+
+  .btn-order {
+    width:100%; padding:15px; background:var(--green); color:white;
+    border:none; border-radius:12px; font-family:'DM Sans',sans-serif;
+    font-size:15px; font-weight:700; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+
+  /* AI Chat */
+  .ai-chat-box {
+    background:linear-gradient(135deg,var(--dark),#2d3748); border-radius:var(--radius);
+    padding:16px; box-shadow:var(--shadow-lg);
+  }
+  .ai-chat-box h4 { color:white; font-size:14px; font-weight:600; margin-bottom:3px; display:flex; align-items:center; gap:6px; }
+  .ai-chat-box p { color:rgba(255,255,255,.55); font-size:12px; margin-bottom:12px; }
+  .ai-input-row { display:flex; gap:8px; }
+  .ai-input {
+    flex:1; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.15);
+    border-radius:10px; padding:9px 12px; color:white; font-family:'DM Sans',sans-serif;
+    font-size:13px; outline:none;
+  }
+  .ai-input::placeholder { color:rgba(255,255,255,.35); }
+  .ai-send {
+    width:38px; height:38px; background:var(--gold); border:none; border-radius:10px;
+    color:var(--dark); font-size:15px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .ai-response {
+    margin-top:10px; background:rgba(255,255,255,.07); border-radius:10px;
+    padding:10px; color:rgba(255,255,255,.85); font-size:13px; line-height:1.6;
+    display:none;
+  }
+  .ai-response.visible { display:block; }
+  .ai-typing { display:flex; gap:4px; align-items:center; }
+  .ai-typing span { width:6px; height:6px; background:var(--gold); border-radius:50%; animation:bounce .8s infinite; }
+  .ai-typing span:nth-child(2){animation-delay:.15s;}
+  .ai-typing span:nth-child(3){animation-delay:.3s;}
+  @keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+
+  /* ═══ ORDERS ═══ */
+  .orders-list { display:flex; flex-direction:column; gap:12px; }
+  .order-card {
+    background:white; border-radius:var(--radius); padding:16px; box-shadow:var(--shadow);
+    display:flex; gap:14px; align-items:center;
+  }
+  .order-id { font-size:12px; color:var(--gray); margin-top:3px; }
+  .order-info { flex:1; min-width:0; }
+  .order-info h4 { font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .order-items-preview { display:flex; gap:6px; margin-top:8px; }
+  .order-item-icon { width:32px; height:32px; background:var(--gray-light); border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:16px; }
+  .order-meta { text-align:right; flex-shrink:0; }
+  .order-price { font-weight:700; font-size:14px; color:var(--green); }
+  .order-date { font-size:11px; color:var(--gray); margin-top:3px; }
+
+  .status-badge {
+    padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700;
+    display:inline-flex; align-items:center; gap:5px;
+  }
+  .status-badge::before { content:''; width:5px; height:5px; border-radius:50%; background:currentColor; }
+  .status-badge.pending{background:#fef3c7;color:#d97706;}
+  .status-badge.preparing{background:#dbeafe;color:#2563eb;}
+  .status-badge.delivering{background:#d1fae5;color:var(--green);}
+  .status-badge.delivered{background:#f0fdf4;color:#15803d;}
+
+  /* Tracking */
+  .tracking-box { background:white; border-radius:var(--radius); padding:18px; box-shadow:var(--shadow); margin-top:16px; }
+  .tracking-steps { display:flex; justify-content:space-between; margin-top:20px; position:relative; }
+  .tracking-steps::before { content:''; position:absolute; top:18px; left:10%; right:10%; height:3px; background:var(--gray-light); z-index:0; }
+  .tracking-steps::after { content:''; position:absolute; top:18px; left:10%; width:55%; height:3px; background:var(--green); z-index:0; }
+  .t-step { display:flex; flex-direction:column; align-items:center; gap:6px; z-index:1; }
+  .t-dot {
+    width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:15px; border:3px solid var(--gray-light); background:white;
+  }
+  .t-dot.done { border-color:var(--green); background:var(--green); }
+  .t-dot.current { border-color:var(--green); background:white; box-shadow:0 0 0 4px var(--green-pale); }
+  .t-label { font-size:10px; font-weight:500; color:var(--gray); text-align:center; max-width:64px; }
+  .t-label.active { color:var(--green); font-weight:700; }
+
+  /* ═══ ADMIN ═══ */
+  .stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:20px; }
+  .stat-card {
+    background:white; border-radius:var(--radius); padding:16px; box-shadow:var(--shadow);
+    position:relative; overflow:hidden;
+  }
+  .stat-card::after {
+    content:''; position:absolute; right:-16px; top:-16px;
+    width:64px; height:64px; border-radius:50%; opacity:.08;
+  }
+  .stat-card.green::after{background:var(--green);}
+  .stat-card.blue::after{background:#3b82f6;}
+  .stat-card.gold::after{background:var(--gold);}
+  .stat-card.red::after{background:var(--red);}
+  .stat-icon {
+    width:38px; height:38px; border-radius:10px; display:flex; align-items:center;
+    justify-content:center; font-size:18px; margin-bottom:10px;
+  }
+  .stat-card.green .stat-icon{background:#dcfce7;}
+  .stat-card.blue .stat-icon{background:#dbeafe;}
+  .stat-card.gold .stat-icon{background:#fef3c7;}
+  .stat-card.red .stat-icon{background:#fee2e2;}
+  .stat-value { font-size:22px; font-weight:800; letter-spacing:-0.5px; }
+  .stat-label { color:var(--gray); font-size:11px; margin-top:3px; }
+  .stat-change { font-size:11px; font-weight:600; margin-top:6px; }
+  .stat-change.up{color:var(--green);}
+  .stat-change.down{color:var(--red);}
+
+  .dashboard-grid { display:grid; grid-template-columns:1fr; gap:16px; }
+  .chart-box { background:white; border-radius:var(--radius); padding:18px; box-shadow:var(--shadow); }
+  .chart-box h3 { font-size:14px; font-weight:700; margin-bottom:16px; }
+  .bar-chart { display:flex; align-items:flex-end; gap:6px; height:130px; }
+  .bar-group { flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; }
+  .bar { width:100%; border-radius:5px 5px 0 0; min-height:4px; }
+  .bar.green{background:var(--green);}
+  .bar-label { font-size:10px; color:var(--gray); }
+
+  /* Table — scrollable on mobile */
+  .table-box { background:white; border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); overflow:hidden; }
+  .table-box h3 { font-size:14px; font-weight:700; margin-bottom:12px; }
+  .table-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table { width:100%; border-collapse:collapse; min-width:480px; }
+  th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.8px; color:var(--gray); padding:8px 10px; background:var(--gray-light); }
+  th:first-child{border-radius:7px 0 0 7px;}
+  th:last-child{border-radius:0 7px 7px 0;}
+  td { padding:10px; font-size:12px; border-bottom:1px solid #f5f5f5; }
+
+  .sm-perf-list { display:flex; flex-direction:column; gap:10px; }
+  .sm-perf-item { display:flex; align-items:center; gap:10px; }
+  .sm-perf-item .sm-name { font-size:13px; font-weight:600; width:70px; flex-shrink:0; }
+  .perf-bar-wrap { flex:1; height:8px; background:var(--gray-light); border-radius:4px; overflow:hidden; }
+  .perf-bar { height:100%; border-radius:4px; }
+  .sm-perf-item .sm-pct { font-size:12px; font-weight:700; width:36px; text-align:right; }
+
+  /* ═══ MODALS ═══ */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:300;
+    display:flex; align-items:flex-end; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity .2s; backdrop-filter:blur(4px);
+  }
+  .modal-overlay.open { opacity:1; pointer-events:all; }
+  .modal {
+    background:white; border-radius:20px 20px 0 0; padding:24px 20px;
+    width:100%; max-height:85vh; overflow-y:auto;
+    transform:translateY(100%); transition:transform .3s; box-shadow:var(--shadow-lg);
+  }
+  .modal-overlay.open .modal { transform:translateY(0); }
+
+  /* Center modal on desktop */
+  @media(min-width:600px){
+    .modal-overlay { align-items:center; }
+    .modal { border-radius:20px; max-width:480px; transform:scale(.9); }
+    .modal-overlay.open .modal { transform:scale(1); }
+  }
+
+  .modal-handle { width:40px; height:4px; background:#ddd; border-radius:2px; margin:0 auto 20px; }
+  .modal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .modal-header h3 { font-size:18px; font-weight:700; }
+  .modal-close { background:none; border:none; font-size:20px; cursor:pointer; color:var(--gray); }
+
+  .basket-suggestion { background:var(--green-pale); border-radius:12px; padding:14px; margin-bottom:14px; }
+  .basket-suggestion h4 { color:var(--green); font-weight:700; margin-bottom:8px; display:flex; gap:6px; align-items:center; font-size:14px; }
+  .basket-item-row { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid rgba(26,107,60,.1); }
+  .basket-item-row:last-child { border-bottom:none; }
+  .basket-item-row .bi-icon { font-size:22px; }
+  .basket-item-row .bi-name { flex:1; font-size:13px; font-weight:500; }
+  .basket-item-row .bi-price { font-size:12px; color:var(--green); font-weight:700; }
+
+  /* ═══ RECIPE PANEL ═══ */
+  .recipe-panel {
+    position:fixed; right:0; top:0; bottom:0; width:min(100%,400px); background:white;
+    z-index:250; box-shadow:-8px 0 32px rgba(0,0,0,.15); transform:translateX(100%);
+    transition:transform .3s; display:flex; flex-direction:column;
+  }
+  .recipe-panel.open { transform:translateX(0); }
+  .recipe-panel-header {
+    padding:20px 16px; border-bottom:1px solid #eee;
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--green); color:white;
+  }
+  .recipe-panel-header h3 { font-size:16px; font-weight:700; }
+  .recipe-panel-body { flex:1; overflow-y:auto; padding:16px; }
+  .recipe-chat { display:flex; flex-direction:column; gap:10px; margin-bottom:12px; min-height:180px; }
+  .chat-msg { max-width:85%; padding:10px 12px; border-radius:14px; font-size:13px; line-height:1.5; }
+  .chat-msg.bot { background:var(--gray-light); border-bottom-left-radius:4px; align-self:flex-start; }
+  .chat-msg.user { background:var(--green); color:white; border-bottom-right-radius:4px; align-self:flex-end; }
+  .recipe-input-row {
+    padding:12px 16px; border-top:1px solid #eee;
+    display:flex; gap:8px;
+  }
+  .recipe-input {
+    flex:1; border:1.5px solid #e5e7eb; border-radius:10px; padding:10px 12px;
+    font-family:'DM Sans',sans-serif; font-size:13px; outline:none;
+  }
+  .recipe-input:focus { border-color:var(--green); }
+  .recipe-send {
+    width:40px; height:40px; background:var(--green); border:none; border-radius:10px;
+    color:white; font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+
+  /* ═══ TOAST ═══ */
+  .toast {
+    position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--dark); color:white; padding:12px 18px; border-radius:12px;
+    font-size:13px; font-weight:500; opacity:0; transition:all .3s; z-index:400;
+    display:flex; align-items:center; gap:8px; white-space:nowrap; max-width:90vw;
+    pointer-events:none;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast.success{background:var(--green);}
+  .toast.info{background:#3b82f6;}
+
+  /* ═══ PROFILE ═══ */
+  .profile-wrap { max-width:600px; }
+  .profile-card { background:white; border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); margin-bottom:14px; }
+  .profile-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .pstat { border-radius:10px; padding:12px; text-align:center; }
+  .pstat .pval { font-size:20px; font-weight:800; }
+  .pstat .plbl { font-size:11px; color:var(--gray); margin-top:2px; }
+
+  /* ═══ ADMIN ADMIN ═══ */
+  #screen-admin .main-content { margin-left:0; }
+
+  /* ═══ RESPONSIVE BREAKPOINTS ═══ */
+  @media(min-width:768px){
+    .sidebar { transform:translateX(0) !important; }
+    .main-content { margin-left:var(--sidebar-w); }
+    #screen-admin .main-content { margin-left:var(--sidebar-w); }
+    .hamburger-btn { display:none !important; }
+    .bottom-nav { display:none !important; }
+    .page { padding:24px; }
+    .products-grid { grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); }
+    .ai-banner { flex-direction:row; align-items:center; }
+    .ai-banner-inner { align-items:center; }
+    .ai-banner-actions { flex-shrink:0; }
+    .cart-layout { flex-direction:row; align-items:flex-start; }
+    .cart-layout > div:first-child { flex:1; }
+    .order-summary { width:340px; flex-shrink:0; position:sticky; top:80px; }
+    .dashboard-grid { grid-template-columns:1.4fr 1fr; }
+    .stats-grid { grid-template-columns:repeat(4,1fr); }
+    .modal-overlay { align-items:center; }
+    .modal { border-radius:20px; max-width:480px; }
+    .topbar-search { max-width:280px; }
+  }
+
+  @media(max-width:767px){
+    .sidebar { transform:translateX(-100%); }
+    .sidebar.open { transform:translateX(0); }
+    .sidebar-overlay.open { display:block; }
+    .hamburger-btn { display:flex !important; }
+    .main-content { margin-left:0; }
+    .bottom-nav { display:flex; }
+    .page { padding-bottom:calc(var(--bottomnav-h) + 16px); }
+    .topbar-search { display:none; }
+    .notif-btn { display:none; }
+    /* mobile search bar below topbar */
+    .mobile-search {
+      padding:10px 16px 0; background:white; border-bottom:1px solid #eee;
+    }
+    .mobile-search-inner {
+      display:flex; align-items:center; gap:8px;
+      background:var(--gray-light); border-radius:10px; padding:9px 14px;
+    }
+    .mobile-search-inner input {
+      border:none; background:transparent; font-family:'DM Sans',sans-serif;
+      font-size:14px; outline:none; flex:1;
+    }
+    .toast { bottom:calc(var(--bottomnav-h) + 12px); }
+    #screen-admin .bottom-nav { display:none; }
+    #screen-admin .hamburger-btn { display:flex !important; }
+    #screen-admin .main-content { margin-left:0; }
+  }
+
+  @media(max-width:360px){
+    .products-grid { grid-template-columns:1fr; }
+    .profile-stats { grid-template-columns:1fr; }
+  }
+
+  .spinner { display:inline-block; width:18px; height:18px; border:2px solid rgba(255,255,255,.3); border-top-color:white; border-radius:50%; animation:spin .7s linear infinite; }
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="screen-login" class="screen active">
+  <div class="bg-pattern"></div>
+  <div class="bg-circles"><span></span><span></span><span></span></div>
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon">🛒</div>
+      <h1>SoukDZ</h1>
+      <p>Votre supermarché intelligent en Algérie</p>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Connexion</button>
+      <button class="tab-btn" onclick="switchTab('register')">Inscription</button>
+    </div>
+    <div id="tab-login">
+      <div class="form-group"><label>Email</label><input type="email" placeholder="votre@email.com" value="karim@example.com"></div>
+      <div class="form-group"><label>Mot de passe</label><input type="password" placeholder="••••••••" value="password"></div>
+      <button class="btn-primary" onclick="doLogin()">Se connecter</button>
+      <div style="text-align:center;margin-top:10px">
+        <a href="#" onclick="showAdmin()" style="color:var(--gray);font-size:13px">Accès Admin →</a>
+      </div>
+    </div>
+    <div id="tab-register" style="display:none">
+      <div class="form-group"><label>Nom complet</label><input type="text" placeholder="Karim Benali"></div>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="votre@email.com"></div>
+      <div class="form-group"><label>Téléphone</label><input type="tel" placeholder="+213 __ __ __ __ __"></div>
+      <div class="form-group"><label>Mot de passe</label><input type="password" placeholder="••••••••"></div>
+      <button class="btn-primary" onclick="doLogin()">Créer mon compte</button>
+    </div>
+    <div class="supermarkets-preview">
+      <div class="sm-badge ardis">Ardis</div>
+      <div class="sm-badge uno">Uno</div>
+      <div class="sm-badge casa">Casa</div>
+      <div class="sm-badge carrefour">Carrefour</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="screen-app" class="screen" style="display:none">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+  <div class="sidebar" id="main-sidebar">
+    <div class="sidebar-logo">
+      <div class="s-icon">🛒</div>
+      <span>SoukDZ</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Principal</div>
+      <div class="nav-item active" onclick="showPage('home',this)"><span class="nav-icon">🏠</span> Accueil</div>
+      <div class="nav-item" onclick="showPage('products',this)"><span class="nav-icon">🛍️</span> Produits</div>
+      <div class="nav-item" onclick="showPage('cart',this)">
+        <span class="nav-icon">🧺</span> Mon Panier
+        <span class="nav-badge" id="cart-badge">3</span>
+      </div>
+      <div class="nav-item" onclick="showPage('orders',this)"><span class="nav-icon">📦</span> Mes Commandes</div>
+      <div class="nav-section-title">IA & Découverte</div>
+      <div class="nav-item" onclick="openRecipePanel()"><span class="nav-icon">🤖</span> Assistant IA</div>
+      <div class="nav-item" onclick="showPage('suggestions',this)"><span class="nav-icon">✨</span> Suggestions</div>
+      <div class="nav-section-title">Compte</div>
+      <div class="nav-item" onclick="showPage('profile',this)"><span class="nav-icon">👤</span> Profil</div>
+      <div class="nav-item" onclick="showAdmin()"><span class="nav-icon">📊</span> Admin Dashboard</div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">K</div>
+      <div class="user-info"><div class="name">Karim B.</div><div class="role">Client Premium</div></div>
+      <button class="logout-btn" onclick="doLogout()">⏻</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <button class="hamburger-btn" id="hamburger" onclick="toggleSidebar()">☰</button>
+      <h2 id="page-title">Accueil</h2>
+      <div class="topbar-search">
+        <span class="s-icon">🔍</span>
+        <input type="text" placeholder="Chercher un produit..." oninput="searchProducts(this.value)">
+      </div>
+      <button class="notif-btn" onclick="showToast('Vous avez 3 nouvelles notifications','info')">
+        🔔<span class="notif-dot"></span>
+      </button>
+      <button class="cart-btn" onclick="showPage('cart',null)">
+        🧺<span class="cart-count" id="cart-count">3</span>
+      </button>
+    </div>
+
+    <!-- Mobile search bar -->
+    <div class="mobile-search" id="mobile-search-bar">
+      <div class="mobile-search-inner">
+        <span>🔍</span>
+        <input type="text" placeholder="Chercher un produit..." oninput="searchProducts(this.value)">
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <div id="page-home" class="page">
+      <div class="ai-banner">
+        <div class="ai-banner-inner">
+          <div class="ai-icon">🤖</div>
+          <div class="ai-banner-text">
+            <h3>🌟 Panier Intelligent — Bonjour Karim!</h3>
+            <p>Basé sur vos 12 commandes précédentes, votre panier habituel est prêt.</p>
+          </div>
+        </div>
+        <div class="ai-banner-actions">
+          <button class="btn-white" onclick="openBasketModal()">Voir le Panier IA</button>
+          <button class="btn-ghost" onclick="openRecipePanel()">💬 Demander à l'IA</button>
+        </div>
+      </div>
+
+      <div class="sm-filter">
+        <div class="sm-chip all" onclick="filterSM('all',this)"><span class="chip-dot"></span>Tous</div>
+        <div class="sm-chip ardis" onclick="filterSM('ardis',this)"><span class="chip-dot"></span>Ardis</div>
+        <div class="sm-chip uno" onclick="filterSM('uno',this)"><span class="chip-dot"></span>Uno</div>
+        <div class="sm-chip casa" onclick="filterSM('casa',this)"><span class="chip-dot"></span>Casa</div>
+        <div class="sm-chip carrefour" onclick="filterSM('carrefour',this)"><span class="chip-dot"></span>Carrefour</div>
+      </div>
+
+      <div class="section-header">
+        <h3>Produits Populaires</h3>
+        <a class="see-all" onclick="showPage('products',null)">Voir tout →</a>
+      </div>
+      <div class="products-grid" id="products-grid"></div>
+
+      <div class="section-header" style="margin-top:24px">
+        <h3>🔥 Promotions</h3>
+        <a class="see-all">Voir tout →</a>
+      </div>
+      <div class="products-grid" id="promo-grid"></div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div id="page-products" class="page" style="display:none">
+      <div class="sm-filter">
+        <div class="sm-chip all" onclick="filterSM('all',this)"><span class="chip-dot"></span>Tous</div>
+        <div class="sm-chip ardis" onclick="filterSM('ardis',this)"><span class="chip-dot"></span>Ardis</div>
+        <div class="sm-chip uno" onclick="filterSM('uno',this)"><span class="chip-dot"></span>Uno</div>
+        <div class="sm-chip casa" onclick="filterSM('casa',this)"><span class="chip-dot"></span>Casa</div>
+        <div class="sm-chip carrefour" onclick="filterSM('carrefour',this)"><span class="chip-dot"></span>Carrefour</div>
+      </div>
+      <div class="products-grid" id="all-products-grid"></div>
+    </div>
+
+    <!-- CART -->
+    <div id="page-cart" class="page" style="display:none">
+      <div class="cart-layout">
+        <div>
+          <div class="cart-items" id="cart-items-list"></div>
+        </div>
+        <div class="order-summary">
+          <div class="summary-box">
+            <h3>Résumé de commande</h3>
+            <div class="summary-row"><span>Sous-total</span><span id="subtotal">2 850 DA</span></div>
+            <div class="summary-row"><span>Livraison</span><span id="delivery-fee">200 DA</span></div>
+            <div class="summary-row"><span>Réduction</span><span style="color:var(--red)">-150 DA</span></div>
+            <div class="summary-row total"><span>Total</span><span class="amount" id="total-price">2 900 DA</span></div>
+            <div class="delivery-options">
+              <h4>Mode de Livraison</h4>
+              <div class="del-option selected" onclick="selectDelivery(this,'urgent',500)">
+                <div class="radio-dot"></div>
+                <div class="del-icon">⚡</div>
+                <div class="del-info"><div class="del-name">Livraison Rapide</div><div class="del-desc">Dédié · 30-45 min</div></div>
+                <div class="del-price">500 DA</div>
+              </div>
+              <div class="del-option" onclick="selectDelivery(this,'normal',200)">
+                <div class="radio-dot"></div>
+                <div class="del-icon">🚚</div>
+                <div class="del-info"><div class="del-name">Livraison Normale</div><div class="del-desc">Groupée · 2-3 heures</div></div>
+                <div class="del-price">200 DA</div>
+              </div>
+            </div>
+            <button class="btn-order" onclick="placeOrder()">✅ Commander Maintenant</button>
+          </div>
+          <div class="ai-chat-box" style="margin-top:14px">
+            <h4>🤖 Assistant Panier IA</h4>
+            <p>Posez une question sur votre panier</p>
+            <div class="ai-input-row">
+              <input class="ai-input" id="ai-cart-input" placeholder="Que cuisiner avec mon panier?">
+              <button class="ai-send" onclick="askAI()">➤</button>
+            </div>
+            <div class="ai-response" id="ai-response"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div id="page-orders" class="page" style="display:none">
+      <div class="orders-list" id="orders-list"></div>
+      <div class="tracking-box">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:3px">Suivi — CMD #2847</h3>
+        <p style="font-size:12px;color:var(--gray)">Livraison estimée: <strong>14h30</strong></p>
+        <div class="tracking-steps">
+          <div class="t-step"><div class="t-dot done">✅</div><div class="t-label active">Confirmée</div></div>
+          <div class="t-step"><div class="t-dot done">🏭</div><div class="t-label active">Préparée</div></div>
+          <div class="t-step"><div class="t-dot current">🚚</div><div class="t-label active">En route</div></div>
+          <div class="t-step"><div class="t-dot">🏠</div><div class="t-label">Livré</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUGGESTIONS -->
+    <div id="page-suggestions" class="page" style="display:none">
+      <div class="ai-banner" style="margin-bottom:16px">
+        <div class="ai-banner-inner">
+          <div class="ai-icon">✨</div>
+          <div class="ai-banner-text">
+            <h3>Suggestions Personnalisées par IA</h3>
+            <p>Basées sur vos préférences et historique</p>
+          </div>
+        </div>
+      </div>
+      <div class="products-grid" id="suggestions-grid"></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="page-profile" class="page" style="display:none">
+      <div class="profile-wrap">
+        <div class="profile-card">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+            <div style="width:60px;height:60px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;color:white;font-weight:700">K</div>
+            <div>
+              <h3 style="font-size:18px;font-weight:700">Karim Benali</h3>
+              <p style="color:var(--gray);font-size:13px">karim@example.com</p>
+              <p style="color:var(--gray);font-size:12px">+213 770 123 456</p>
+            </div>
+          </div>
+          <div class="profile-stats">
+            <div class="pstat" style="background:var(--green-pale)"><div class="pval" style="color:var(--green)">47</div><div class="plbl">Commandes</div></div>
+            <div class="pstat" style="background:#fef3c7"><div class="pval" style="color:#d97706">128k</div><div class="plbl">DA Dépensés</div></div>
+            <div class="pstat" style="background:#dbeafe"><div class="pval" style="color:#2563eb">4.9⭐</div><div class="plbl">Note</div></div>
+          </div>
+        </div>
+        <div class="profile-card">
+          <h3 style="font-size:15px;font-weight:700;margin-bottom:14px">Adresses de Livraison</h3>
+          <div style="border:1.5px solid var(--green);border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <span style="font-size:20px">🏠</span>
+            <div style="flex:1"><div style="font-weight:600;font-size:13px">Domicile</div><div style="font-size:12px;color:var(--gray)">Rue Didouche Mourad, Alger Centre</div></div>
+            <span style="background:var(--green);color:white;font-size:10px;padding:3px 9px;border-radius:20px">Défaut</span>
+          </div>
+          <div style="border:1.5px solid #e5e7eb;border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px">
+            <span style="font-size:20px">🏢</span>
+            <div style="flex:1"><div style="font-weight:600;font-size:13px">Bureau</div><div style="font-size:12px;color:var(--gray)">Avenue Pasteur, Alger</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <div class="bn-item active" id="bn-home" onclick="showPage('home',null);setBnActive('bn-home')">
+      <div class="bn-icon">🏠</div><span>Accueil</span>
+    </div>
+    <div class="bn-item" id="bn-products" onclick="showPage('products',null);setBnActive('bn-products')">
+      <div class="bn-icon">🛍️</div><span>Produits</span>
+    </div>
+    <div class="bn-item" id="bn-cart" onclick="showPage('cart',null);setBnActive('bn-cart')">
+      <div class="bn-icon" style="position:relative">🧺<span class="bn-badge" id="bn-cart-badge">3</span></div><span>Panier</span>
+    </div>
+    <div class="bn-item" id="bn-orders" onclick="showPage('orders',null);setBnActive('bn-orders')">
+      <div class="bn-icon">📦</div><span>Commandes</span>
+    </div>
+    <div class="bn-item" id="bn-profile" onclick="showPage('profile',null);setBnActive('bn-profile')">
+      <div class="bn-icon">👤</div><span>Profil</span>
+    </div>
+  </nav>
+</div>
+
+<!-- ═══ ADMIN ═══ -->
+<div id="screen-admin" class="screen" style="display:none">
+  <div class="sidebar-overlay" id="admin-sidebar-overlay" onclick="closeAdminSidebar()"></div>
+  <div class="sidebar" id="admin-sidebar" style="background:#0f172a">
+    <div class="sidebar-logo">
+      <div class="s-icon" style="background:#7c3aed">📊</div>
+      <span>Admin DZ</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Dashboard</div>
+      <div class="nav-item active" onclick="showAdminPage('overview',this)"><span class="nav-icon">📊</span> Vue d'ensemble</div>
+      <div class="nav-item" onclick="showAdminPage('orders_admin',this)"><span class="nav-icon">📦</span> Commandes</div>
+      <div class="nav-item" onclick="showAdminPage('clients',this)"><span class="nav-icon">👥</span> Clients</div>
+      <div class="nav-item" onclick="showAdminPage('products_admin',this)"><span class="nav-icon">🛍️</span> Produits</div>
+      <div class="nav-section-title">Supermarkets</div>
+      <div class="nav-item" onclick="showAdminPage('ardis_admin',this)"><span class="nav-icon" style="color:#e53e3e">●</span> Ardis</div>
+      <div class="nav-item" onclick="showAdminPage('uno_admin',this)"><span class="nav-icon" style="color:#3b82f6">●</span> Uno</div>
+      <div class="nav-item" onclick="showAdminPage('casa_admin',this)"><span class="nav-icon" style="color:#f59e0b">●</span> Casa</div>
+      <div class="nav-item" onclick="showAdminPage('carrefour_admin',this)"><span class="nav-icon" style="color:#1d4ed8">●</span> Carrefour</div>
+      <div class="nav-section-title">Retour</div>
+      <div class="nav-item" onclick="showApp()"><span class="nav-icon">↩</span> Retour Client</div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar" style="background:#7c3aed">A</div>
+      <div class="user-info"><div class="name">Admin</div><div class="role">Super Admin</div></div>
+    </div>
+  </div>
+  <div class="main-content">
+    <div class="topbar">
+      <button class="hamburger-btn" onclick="toggleAdminSidebar()">☰</button>
+      <h2 id="admin-page-title">Vue d'ensemble</h2>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <button onclick="showToast('Données actualisées ✓','success')" style="background:var(--green);color:white;border:none;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:12px;font-family:inherit">🔄 Actualiser</button>
+      </div>
+    </div>
+
+    <div id="admin-overview" class="page">
+      <div class="stats-grid">
+        <div class="stat-card green"><div class="stat-icon">👥</div><div class="stat-value">14,289</div><div class="stat-label">Clients Actifs</div><div class="stat-change up">↑ +12% ce mois</div></div>
+        <div class="stat-card blue"><div class="stat-icon">📦</div><div class="stat-value">2,847</div><div class="stat-label">Commandes Aujourd'hui</div><div class="stat-change up">↑ +8%</div></div>
+        <div class="stat-card gold"><div class="stat-icon">💰</div><div class="stat-value">4.2M</div><div class="stat-label">Revenus (DA)</div><div class="stat-change up">↑ +23%</div></div>
+        <div class="stat-card red"><div class="stat-icon">🚚</div><div class="stat-value">98.2%</div><div class="stat-label">Taux Livraison</div><div class="stat-change down">↓ -0.3%</div></div>
+      </div>
+      <div class="dashboard-grid">
+        <div class="chart-box"><h3>Commandes par Jour</h3><div class="bar-chart" id="bar-chart"></div></div>
+        <div class="chart-box"><h3>Performance par Supermarché</h3><div class="sm-perf-list" id="sm-perf"></div></div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="table-box"><h3>Commandes Récentes</h3><div class="table-scroll"><table id="admin-orders-table"><thead><tr><th>ID</th><th>Client</th><th>Marché</th><th>Montant</th><th>Livraison</th><th>Statut</th></tr></thead><tbody></tbody></table></div></div>
+      </div>
+    </div>
+
+    <div id="admin-orders_admin" class="page" style="display:none">
+      <div class="stats-grid">
+        <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-value">1,842</div><div class="stat-label">Livrées</div></div>
+        <div class="stat-card blue"><div class="stat-icon">🚚</div><div class="stat-value">423</div><div class="stat-label">En Livraison</div></div>
+        <div class="stat-card gold"><div class="stat-icon">🏭</div><div class="stat-value">312</div><div class="stat-label">Préparation</div></div>
+        <div class="stat-card red"><div class="stat-icon">⏳</div><div class="stat-value">270</div><div class="stat-label">En Attente</div></div>
+      </div>
+      <div class="table-box"><h3>Toutes les Commandes</h3><div class="table-scroll"><table><thead><tr><th>ID</th><th>Client</th><th>Date</th><th>Montant</th><th>Livraison</th><th>Statut</th></tr></thead><tbody id="all-orders-tbody"></tbody></table></div></div>
+    </div>
+
+    <div id="admin-clients" class="page" style="display:none">
+      <div class="stats-grid">
+        <div class="stat-card green"><div class="stat-icon">👥</div><div class="stat-value">14,289</div><div class="stat-label">Total Clients</div></div>
+        <div class="stat-card blue"><div class="stat-icon">⭐</div><div class="stat-value">3,421</div><div class="stat-label">Premium</div></div>
+        <div class="stat-card gold"><div class="stat-icon">🆕</div><div class="stat-value">892</div><div class="stat-label">Nouveaux</div></div>
+        <div class="stat-card red"><div class="stat-icon">😴</div><div class="stat-value">234</div><div class="stat-label">Inactifs</div></div>
+      </div>
+      <div class="table-box"><h3>Liste des Clients</h3><div class="table-scroll"><table><thead><tr><th>Nom</th><th>Email</th><th>Commandes</th><th>Dépensé</th><th>Depuis</th><th>Statut</th></tr></thead><tbody id="clients-tbody"></tbody></table></div></div>
+    </div>
+
+    <div id="admin-products_admin" class="page" style="display:none">
+      <div class="section-header"><h3>Catalogue Produits</h3><button onclick="showToast('Bientôt disponible','info')" style="background:var(--green);color:white;border:none;border-radius:8px;padding:9px 16px;cursor:pointer;font-size:13px;font-family:inherit">+ Ajouter</button></div>
+      <div class="products-grid" id="admin-products-grid"></div>
+    </div>
+
+    <div id="admin-ardis_admin" class="page" style="display:none"><div class="ai-banner" style="margin-bottom:16px"><div class="ai-banner-inner"><div class="ai-icon">🏪</div><div class="ai-banner-text"><h3>Ardis — Performance</h3><p>CA mensuel: 1.2M DA · 4 231 commandes</p></div></div></div><div class="stats-grid"><div class="stat-card green"><div class="stat-icon">📦</div><div class="stat-value">4,231</div><div class="stat-label">Commandes</div></div><div class="stat-card blue"><div class="stat-icon">💰</div><div class="stat-value">1.2M</div><div class="stat-label">CA (DA)</div></div><div class="stat-card gold"><div class="stat-icon">⭐</div><div class="stat-value">4.7</div><div class="stat-label">Note Moy.</div></div><div class="stat-card red"><div class="stat-icon">🚚</div><div class="stat-value">97.8%</div><div class="stat-label">Livraison</div></div></div></div>
+    <div id="admin-uno_admin" class="page" style="display:none"><div class="ai-banner" style="margin-bottom:16px;background:linear-gradient(135deg,#1d4ed8,#3b82f6)"><div class="ai-banner-inner"><div class="ai-icon">🏪</div><div class="ai-banner-text"><h3>Uno — Performance</h3><p>CA mensuel: 980K DA · 3 840 commandes</p></div></div></div><div class="stats-grid"><div class="stat-card blue"><div class="stat-icon">📦</div><div class="stat-value">3,840</div><div class="stat-label">Commandes</div></div><div class="stat-card green"><div class="stat-icon">💰</div><div class="stat-value">980K</div><div class="stat-label">CA (DA)</div></div><div class="stat-card gold"><div class="stat-icon">⭐</div><div class="stat-value">4.5</div><div class="stat-label">Note</div></div><div class="stat-card red"><div class="stat-icon">🚚</div><div class="stat-value">98.4%</div><div class="stat-label">Livraison</div></div></div></div>
+    <div id="admin-casa_admin" class="page" style="display:none"><div class="ai-banner" style="margin-bottom:16px;background:linear-gradient(135deg,#b45309,#f59e0b)"><div class="ai-banner-inner"><div class="ai-icon">🏪</div><div class="ai-banner-text"><h3>Casa — Performance</h3><p>CA mensuel: 1.4M DA · 5 120 commandes</p></div></div></div><div class="stats-grid"><div class="stat-card gold"><div class="stat-icon">📦</div><div class="stat-value">5,120</div><div class="stat-label">Commandes</div></div><div class="stat-card green"><div class="stat-icon">💰</div><div class="stat-value">1.4M</div><div class="stat-label">CA (DA)</div></div><div class="stat-card blue"><div class="stat-icon">⭐</div><div class="stat-value">4.8</div><div class="stat-label">Note</div></div><div class="stat-card red"><div class="stat-icon">🚚</div><div class="stat-value">99.1%</div><div class="stat-label">Livraison</div></div></div></div>
+    <div id="admin-carrefour_admin" class="page" style="display:none"><div class="ai-banner" style="margin-bottom:16px;background:linear-gradient(135deg,#1e3a8a,#1d4ed8)"><div class="ai-banner-inner"><div class="ai-icon">🏪</div><div class="ai-banner-text"><h3>Carrefour — Performance</h3><p>CA mensuel: 620K DA · 2 100 commandes</p></div></div></div><div class="stats-grid"><div class="stat-card blue"><div class="stat-icon">📦</div><div class="stat-value">2,100</div><div class="stat-label">Commandes</div></div><div class="stat-card green"><div class="stat-icon">💰</div><div class="stat-value">620K</div><div class="stat-label">CA (DA)</div></div><div class="stat-card gold"><div class="stat-icon">⭐</div><div class="stat-value">4.3</div><div class="stat-label">Note</div></div><div class="stat-card red"><div class="stat-icon">🚚</div><div class="stat-value">96.5%</div><div class="stat-label">Livraison</div></div></div></div>
+  </div>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+<div class="modal-overlay" id="basket-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3>🤖 Panier IA Suggéré</h3>
+      <button class="modal-close" onclick="closeModal('basket-modal')">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--gray);margin-bottom:14px">Basé sur vos 12 dernières commandes.</p>
+    <div class="basket-suggestion" id="basket-suggestion-content"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:14px;font-weight:600">
+      <span>Total estimé</span><span style="color:var(--green)">3 240 DA</span>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button onclick="closeModal('basket-modal')" style="flex:1;padding:12px;background:var(--gray-light);border:none;border-radius:10px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer">Modifier</button>
+      <button onclick="confirmAIBasket()" style="flex:2;padding:12px;background:var(--green);color:white;border:none;border-radius:10px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer">✅ Confirmer & Commander</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="product-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3 id="modal-prod-name">Produit</h3>
+      <button class="modal-close" onclick="closeModal('product-modal')">✕</button>
+    </div>
+    <div style="text-align:center;font-size:72px;margin:12px 0" id="modal-prod-icon">🥛</div>
+    <div id="modal-prod-desc" style="color:var(--gray);font-size:14px;line-height:1.6;margin-bottom:14px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;background:var(--green-pale);border-radius:12px;padding:12px">
+      <span style="font-size:22px;font-weight:800;color:var(--green)" id="modal-prod-price">350 DA</span>
+      <div id="modal-prod-market"></div>
+    </div>
+    <div style="margin-top:12px;background:var(--gray-light);border-radius:12px;padding:12px">
+      <p style="font-size:12px;font-weight:600;margin-bottom:6px">🤖 Comment utiliser:</p>
+      <p style="font-size:13px;color:var(--gray);line-height:1.5" id="modal-ai-tip">Chargement...</p>
+    </div>
+    <button onclick="addToCartFromModal()" style="width:100%;margin-top:14px;padding:13px;background:var(--green);color:white;border:none;border-radius:10px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer">🛒 Ajouter au Panier</button>
+  </div>
+</div>
+
+<!-- ═══ AI PANEL ═══ -->
+<div class="recipe-panel" id="recipe-panel">
+  <div class="recipe-panel-header">
+    <div>
+      <h3>🤖 Assistant IA SoukDZ</h3>
+      <p style="font-size:11px;color:rgba(255,255,255,.7);margin-top:2px">Cuisine, recettes, conseils...</p>
+    </div>
+    <button onclick="closeRecipePanel()" style="background:rgba(255,255,255,.2);border:none;color:white;width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:15px">✕</button>
+  </div>
+  <div class="recipe-panel-body">
+    <div class="recipe-chat" id="recipe-chat">
+      <div class="chat-msg bot">👋 Bonjour! Je suis votre assistant culinaire. Posez-moi des questions sur votre panier, des recettes, ou comment utiliser un produit!</div>
+    </div>
+  </div>
+  <div class="recipe-input-row">
+    <input class="recipe-input" id="recipe-input" placeholder="Que puis-je cuisiner?" onkeydown="if(event.key==='Enter')sendRecipeMsg()">
+    <button class="recipe-send" onclick="sendRecipeMsg()">➤</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">✅ <span id="toast-msg">Action réussie</span></div>
+
+<script>
+const PRODUCTS=[
+  {id:1,name:'Lait Entier Candia',desc:'Lait UHT entier 1L, riche en calcium',price:185,icon:'🥛',market:'ardis',badge:'promo'},
+  {id:2,name:'Huile Fleurial 5L',desc:'Huile végétale tournesol premium',price:850,icon:'🫙',market:'uno',badge:''},
+  {id:3,name:'Farine Reine 5kg',desc:'Farine de blé type 55, idéale boulangerie',price:420,icon:'🌾',market:'casa',badge:'new'},
+  {id:4,name:'Tomates Fraîches 1kg',desc:'Tomates rondes fraîches de saison',price:120,icon:'🍅',market:'carrefour',badge:'promo'},
+  {id:5,name:'Fromage Camembert',desc:'Fromage à pâte molle, 250g',price:320,icon:'🧀',market:'ardis',badge:''},
+  {id:6,name:'Oeufs Frais x12',desc:'Oeufs de poule en liberté',price:240,icon:'🥚',market:'uno',badge:''},
+  {id:7,name:'Sucre Cristal 5kg',desc:'Sucre blanc raffiné première qualité',price:380,icon:'🍬',market:'casa',badge:'promo'},
+  {id:8,name:'Pâtes Barilla 500g',desc:'Spaghetti n°5, cuisson 8 min',price:195,icon:'🍝',market:'carrefour',badge:'new'},
+  {id:9,name:'Beurre Président',desc:'Beurre doux 250g, lait de qualité',price:290,icon:'🧈',market:'ardis',badge:''},
+  {id:10,name:'Riz Long Grain 5kg',desc:'Riz parfumé basmati premium',price:640,icon:'🍚',market:'uno',badge:''},
+  {id:11,name:'Café Lavazza 250g',desc:'Café moulu arabica intense',price:520,icon:'☕',market:'casa',badge:'new'},
+  {id:12,name:'Poulet Entier',desc:'Poulet fermier frais ~1.5kg',price:480,icon:'🍗',market:'carrefour',badge:''},
+];
+const ORDERS=[
+  {id:'CMD-2847',items:[1,3,7,10],total:2850,date:"Aujourd'hui 10:23",status:'delivering',delivery:'rapide',market:'Casa + Ardis'},
+  {id:'CMD-2801',items:[2,6,9],total:1420,date:'08 Mai 2025',status:'delivered',delivery:'normal',market:'Uno'},
+  {id:'CMD-2765',items:[4,5,8,11],total:1935,date:'05 Mai 2025',status:'delivered',delivery:'rapide',market:'Carrefour'},
+];
+const AI_TIPS={
+  1:'Utilisez pour cafés au lait, béchamel, crêpes et gâteaux.',
+  2:'Parfaite pour fritures, sautés et vinaigrettes.',
+  3:'Mélangez avec eau tiède et levure pour pains maison.',
+  4:'Sauce tomate rapide avec ail et oignons.',
+  5:'Servez à température ambiante avec pain frais.',
+  6:'Mollets pour salade niçoise, brouillés pour le petit-déjeuner.',
+  7:'Pour pâtisseries, confitures et caramélisation.',
+  8:'Faites bouillir 8 min dans eau salée.',
+  9:'Parfait sur pain grillé ou pour sautés et pâtisseries.',
+  10:'Cuisez 15 min à l\'eau — excellent avec grillades.',
+  11:'Café corsé le matin, ou pour tiramisù.',
+  12:'Rôti au four 1h à 200°C ou en tajine.',
+};
+const bgColors={ardis:'#fff5f5',uno:'#eff6ff',casa:'#fffbeb',carrefour:'#eff6ff'};
+const statusLabels={pending:'<span class="status-badge pending">En attente</span>',preparing:'<span class="status-badge preparing">Préparation</span>',delivering:'<span class="status-badge delivering">En livraison</span>',delivered:'<span class="status-badge delivered">Livré</span>'};
+
+let currentFilter='all', cartItems=[{id:1,qty:2},{id:3,qty:1},{id:7,qty:1}];
+let selectedDelivery={type:'urgent',price:500}, currentModalProduct=null;
+
+// Auth
+function doLogin(){
+  document.getElementById('screen-login').style.display='none';
+  document.getElementById('screen-app').style.display='block';
+  document.getElementById('screen-admin').style.display='none';
+  initApp();
+}
+function doLogout(){
+  document.getElementById('screen-login').style.display='flex';
+  document.getElementById('screen-app').style.display='none';
+}
+function showAdmin(){
+  document.getElementById('screen-login').style.display='none';
+  document.getElementById('screen-app').style.display='none';
+  document.getElementById('screen-admin').style.display='block';
+  initAdmin();
+}
+function showApp(){
+  document.getElementById('screen-admin').style.display='none';
+  document.getElementById('screen-app').style.display='block';
+}
+function switchTab(t){
+  document.getElementById('tab-login').style.display=t==='login'?'block':'none';
+  document.getElementById('tab-register').style.display=t==='register'?'block':'none';
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',(i===0&&t==='login')||(i===1&&t==='register')));
+}
+
+// Sidebar toggles
+function toggleSidebar(){
+  const s=document.getElementById('main-sidebar');
+  const o=document.getElementById('sidebar-overlay');
+  s.classList.toggle('open');
+  o.classList.toggle('open');
+}
+function closeSidebar(){
+  document.getElementById('main-sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+function toggleAdminSidebar(){
+  const s=document.getElementById('admin-sidebar');
+  const o=document.getElementById('admin-sidebar-overlay');
+  s.classList.toggle('open');
+  o.classList.toggle('open');
+}
+function closeAdminSidebar(){
+  document.getElementById('admin-sidebar').classList.remove('open');
+  document.getElementById('admin-sidebar-overlay').classList.remove('open');
+}
+
+// App init
+function initApp(){
+  renderProducts('products-grid',PRODUCTS.slice(0,8));
+  renderProducts('promo-grid',PRODUCTS.filter(p=>p.badge==='promo'));
+  renderProducts('all-products-grid',PRODUCTS);
+  renderProducts('suggestions-grid',[...PRODUCTS].sort(()=>Math.random()-.5).slice(0,8));
+  renderCart();
+  renderOrders();
+  renderAIBasket();
+}
+
+// Navigation
+function showPage(id,el){
+  document.querySelectorAll('[id^="page-"]').forEach(p=>p.style.display='none');
+  const pg=document.getElementById('page-'+id);
+  if(pg) pg.style.display='block';
+  document.querySelectorAll('.sidebar .nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const titles={home:'Accueil',products:'Produits',cart:'Mon Panier',orders:'Mes Commandes',suggestions:'Suggestions IA',profile:'Mon Profil'};
+  document.getElementById('page-title').textContent=titles[id]||'SoukDZ';
+  closeSidebar();
+  const showSearch=['home','products','suggestions'].includes(id);
+  const msb=document.getElementById('mobile-search-bar');
+  if(msb) msb.style.display=showSearch?'block':'none';
+}
+function showAdminPage(id,el){
+  document.querySelectorAll('[id^="admin-"]').forEach(p=>p.style.display='none');
+  const pg=document.getElementById('admin-'+id);
+  if(pg) pg.style.display='block';
+  document.querySelectorAll('#screen-admin .nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const titles={overview:"Vue d'ensemble",orders_admin:'Commandes',clients:'Clients',products_admin:'Produits',ardis_admin:'Ardis',uno_admin:'Uno',casa_admin:'Casa',carrefour_admin:'Carrefour'};
+  document.getElementById('admin-page-title').textContent=titles[id]||'Admin';
+  closeAdminSidebar();
+}
+function setBnActive(id){
+  document.querySelectorAll('.bn-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// Render
+function renderProducts(containerId,list){
+  const c=document.getElementById(containerId);
+  if(!c) return;
+  c.innerHTML=list.filter(p=>currentFilter==='all'||p.market===currentFilter).map(p=>`
+    <div class="product-card" onclick="openProduct(${p.id})">
+      <div class="prod-img" style="background:${bgColors[p.market]}">
+        ${p.badge?`<span class="prod-badge ${p.badge}">${p.badge==='promo'?'Promo':'Nouveau'}</span>`:''}
+        <span class="sm-logo-tag ${p.market}">${p.market.charAt(0).toUpperCase()+p.market.slice(1)}</span>
+        ${p.icon}
+      </div>
+      <div class="prod-info">
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-desc">${p.desc}</div>
+        <div class="prod-footer">
+          <div class="prod-price">${p.price} <span>DA</span></div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(${p.id})">+</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filterSM(market,el){
+  currentFilter=market;
+  ['products-grid','promo-grid','all-products-grid','suggestions-grid'].forEach(id=>{
+    const lists={'products-grid':PRODUCTS.slice(0,8),'promo-grid':PRODUCTS.filter(p=>p.badge==='promo'),'all-products-grid':PRODUCTS,'suggestions-grid':PRODUCTS.slice(0,8)};
+    renderProducts(id,lists[id]||PRODUCTS);
+  });
+}
+function searchProducts(q){
+  renderProducts('products-grid',PRODUCTS.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())||p.desc.toLowerCase().includes(q.toLowerCase())));
+}
+
+// Cart
+function addToCart(id){
+  const ex=cartItems.find(c=>c.id===id);
+  if(ex) ex.qty++; else cartItems.push({id,qty:1});
+  updateCartBadge();
+  showToast(`${PRODUCTS.find(p=>p.id===id).name} ajouté 🛒`,'success');
+  if(document.getElementById('page-cart').style.display!=='none') renderCart();
+}
+function updateCartBadge(){
+  const n=cartItems.reduce((s,c)=>s+c.qty,0);
+  document.getElementById('cart-count').textContent=n;
+  document.getElementById('cart-badge').textContent=n;
+  document.getElementById('bn-cart-badge').textContent=n;
+}
+function renderCart(){
+  const c=document.getElementById('cart-items-list');
+  if(!c) return;
+  if(!cartItems.length){c.innerHTML='<p style="text-align:center;color:var(--gray);padding:32px">Votre panier est vide</p>';return;}
+  c.innerHTML=`<h3 style="font-size:16px;font-weight:700;margin-bottom:3px">Mon Panier</h3><p style="font-size:12px;color:var(--gray);margin-bottom:14px">${cartItems.reduce((s,c)=>s+c.qty,0)} articles</p>`+
+    cartItems.map(ci=>{const p=PRODUCTS.find(x=>x.id===ci.id);if(!p)return'';return`<div class="cart-item">
+      <div class="ci-img">${p.icon}</div>
+      <div class="ci-info"><div class="ci-name">${p.name}</div><div class="ci-market">${p.market}</div></div>
+      <div class="ci-qty">
+        <button class="qty-btn" onclick="changeQty(${p.id},-1)">−</button>
+        <span class="qty-num">${ci.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${p.id},1)">+</button>
+      </div>
+      <div class="ci-price">${p.price*ci.qty} DA</div>
+      <button class="ci-del" onclick="removeCartItem(${p.id})">🗑</button>
+    </div>`;}).join('');
+  updateSummary();
+}
+function changeQty(id,d){
+  const it=cartItems.find(c=>c.id===id);
+  if(it){it.qty=Math.max(0,it.qty+d);if(!it.qty)cartItems=cartItems.filter(c=>c.id!==id);}
+  updateCartBadge();renderCart();
+}
+function removeCartItem(id){cartItems=cartItems.filter(c=>c.id!==id);updateCartBadge();renderCart();}
+function updateSummary(){
+  const sub=cartItems.reduce((s,c)=>{const p=PRODUCTS.find(x=>x.id===c.id);return s+(p?p.price*c.qty:0);},0);
+  document.getElementById('subtotal').textContent=sub+' DA';
+  document.getElementById('delivery-fee').textContent=selectedDelivery.price+' DA';
+  document.getElementById('total-price').textContent=(sub+selectedDelivery.price-150)+' DA';
+}
+function selectDelivery(el,type,price){
+  document.querySelectorAll('.del-option').forEach(d=>d.classList.remove('selected'));
+  el.classList.add('selected');selectedDelivery={type,price};updateSummary();
+}
+function placeOrder(){
+  closeModal('basket-modal');
+  showToast('🎉 Commande confirmée! Livraison '+(selectedDelivery.type==='urgent'?'rapide 30-45min':'normale 2-3h'),'success');
+  cartItems=[];updateCartBadge();
+  setTimeout(()=>{showPage('orders',null);setBnActive('bn-orders');renderOrders();},1000);
+}
+
+// Orders
+function renderOrders(){
+  const c=document.getElementById('orders-list');
+  if(!c) return;
+  c.innerHTML=ORDERS.map(o=>`<div class="order-card">
+    <div style="font-size:32px">📦</div>
+    <div class="order-info">
+      <h4>${o.market}</h4>
+      <div class="order-id">${o.id} · ${o.date}</div>
+      <div class="order-items-preview">
+        ${o.items.slice(0,3).map(i=>{const p=PRODUCTS.find(x=>x.id===i);return p?`<div class="order-item-icon">${p.icon}</div>`:''}).join('')}
+        ${o.items.length>3?`<div class="order-item-icon" style="font-size:10px;color:var(--gray)">+${o.items.length-3}</div>`:''}
+      </div>
+    </div>
+    <div class="order-meta">
+      <div class="order-price">${o.total} DA</div>
+      <div class="order-date">${o.delivery==='rapide'?'⚡':'🚚'} ${o.delivery}</div>
+      <div style="margin-top:6px">${statusLabels[o.status]}</div>
+    </div>
+  </div>`).join('');
+}
+
+// AI Basket
+const AI_BASKET=[{id:1,qty:2,r:'Acheté chaque semaine'},{id:2,qty:1,r:'Stock habituel'},{id:3,qty:1,r:'Réapprovisionnement'},{id:7,qty:2,r:'Consommation régulière'},{id:10,qty:1,r:'Accompagnement favori'}];
+function renderAIBasket(){
+  const c=document.getElementById('basket-suggestion-content');
+  if(!c) return;
+  c.innerHTML='<h4>✨ Votre panier du jour</h4>'+AI_BASKET.map(ci=>{const p=PRODUCTS.find(x=>x.id===ci.id);if(!p)return'';return`<div class="basket-item-row"><span class="bi-icon">${p.icon}</span><div style="flex:1"><div class="bi-name">${p.name}</div><div style="font-size:10px;color:var(--gray)">${ci.r} · x${ci.qty}</div></div><span class="bi-price">${p.price*ci.qty} DA</span></div>`;}).join('');
+}
+function openBasketModal(){document.getElementById('basket-modal').classList.add('open');}
+function confirmAIBasket(){
+  cartItems=AI_BASKET.map(ci=>({id:ci.id,qty:ci.qty}));
+  updateCartBadge();closeModal('basket-modal');
+  showToast('🤖 Panier IA ajouté!','success');
+  showPage('cart',null);setBnActive('bn-cart');renderCart();
+}
+
+// Product Modal
+function openProduct(id){
+  const p=PRODUCTS.find(x=>x.id===id);if(!p)return;
+  currentModalProduct=p;
+  document.getElementById('modal-prod-name').textContent=p.name;
+  document.getElementById('modal-prod-icon').textContent=p.icon;
+  document.getElementById('modal-prod-desc').textContent=p.desc;
+  document.getElementById('modal-prod-price').textContent=p.price+' DA';
+  document.getElementById('modal-prod-market').innerHTML=`<span class="sm-logo-tag ${p.market}" style="position:static;display:inline-block">${p.market}</span>`;
+  document.getElementById('modal-ai-tip').textContent=AI_TIPS[id]||'Consultez l\'emballage pour les instructions.';
+  document.getElementById('product-modal').classList.add('open');
+}
+function addToCartFromModal(){if(currentModalProduct){addToCart(currentModalProduct.id);closeModal('product-modal');}}
+
+// AI Cart
+const cartAIResponses=[
+  "Avec votre panier (lait, farine, beurre, sucre): 🥞 crêpes sucrées, 🎂 gâteau basique, ou 🍮 crème caramel. Ajoutez des œufs pour plus d'options!",
+  "Votre panier est parfait pour une journée cuisine! Commencez par une sauce tomate, puis utilisez la farine pour du pain maison.",
+  "Avec du riz et du poulet: excellent 🍲 tajine ou riz aux légumes. Manque: oignons, ail, tomates.",
+];
+let aiRespIdx=0;
+function askAI(){
+  const inp=document.getElementById('ai-cart-input');
+  const resp=document.getElementById('ai-response');
+  if(!inp.value.trim()) return;
+  resp.className='ai-response visible';
+  resp.innerHTML='<div class="ai-typing"><span></span><span></span><span></span></div>';
+  setTimeout(()=>{resp.textContent=cartAIResponses[aiRespIdx%cartAIResponses.length];aiRespIdx++;},1400);
+  inp.value='';
+}
+
+// Recipe Panel
+const recipeResponses=["🍲 Avec votre panier, je propose une chorba: faites revenir viande et oignons, ajoutez tomates, pois chiches et vermicelle. Cuisson 45min.","🥗 Salade de tomates avec fromage, basilic et huile. Prêt en 5 minutes!","🍝 Pâtes bolognaise express: viande hachée avec tomates et épices 20min, servez avec Barilla.","☕ Café glacé: café fort, refroidi, versé sur glace avec lait.","🧁 Madeleines: 200g farine + 150g sucre + 3 œufs + 100g beurre. 12min à 200°C."];
+let recipeIdx=0;
+function openRecipePanel(){document.getElementById('recipe-panel').classList.add('open');closeSidebar();}
+function closeRecipePanel(){document.getElementById('recipe-panel').classList.remove('open');}
+function sendRecipeMsg(){
+  const inp=document.getElementById('recipe-input');
+  const chat=document.getElementById('recipe-chat');
+  const q=inp.value.trim();if(!q)return;
+  chat.innerHTML+=`<div class="chat-msg user">${q}</div>`;
+  inp.value='';
+  const typing=document.createElement('div');typing.className='chat-msg bot';
+  typing.innerHTML='<div class="ai-typing"><span></span><span></span><span></span></div>';
+  chat.appendChild(typing);chat.scrollTop=chat.scrollHeight;
+  setTimeout(()=>{typing.textContent=recipeResponses[recipeIdx%recipeResponses.length];recipeIdx++;chat.scrollTop=chat.scrollHeight;},1500);
+}
+
+// Modals
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+// Toast
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// Admin
+function initAdmin(){renderBarChart();renderSMPerf();renderAdminOrders();renderClients();renderProducts('admin-products-grid',PRODUCTS);}
+function renderBarChart(){
+  const days=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  const vals=[180,220,195,310,280,420,385];const max=Math.max(...vals);
+  document.getElementById('bar-chart').innerHTML=days.map((d,i)=>`<div class="bar-group"><div class="bar green" style="height:${(vals[i]/max)*120}px"></div><div class="bar-label">${d}</div></div>`).join('');
+}
+function renderSMPerf(){
+  const data=[{name:'Casa',pct:34,color:'#f59e0b'},{name:'Ardis',pct:30,color:'#e53e3e'},{name:'Uno',pct:24,color:'#3b82f6'},{name:'Carrefour',pct:12,color:'#1d4ed8'}];
+  document.getElementById('sm-perf').innerHTML=data.map(d=>`<div class="sm-perf-item"><div class="sm-name">${d.name}</div><div class="perf-bar-wrap"><div class="perf-bar" style="width:${d.pct}%;background:${d.color}"></div></div><div class="sm-pct">${d.pct}%</div></div>`).join('');
+}
+const adminOrders=[{id:'CMD-2850',client:'Sara M.',market:'casa',amount:'1 840 DA',delivery:'⚡ Rapide',status:'delivering'},{id:'CMD-2849',client:'Omar B.',market:'ardis',amount:'3 200 DA',delivery:'🚚 Normal',status:'preparing'},{id:'CMD-2848',client:'Nadia K.',market:'uno',amount:'920 DA',delivery:'⚡ Rapide',status:'delivered'},{id:'CMD-2847',client:'Karim B.',market:'casa',amount:'2 850 DA',delivery:'⚡ Rapide',status:'delivering'},{id:'CMD-2846',client:'Amira T.',market:'carrefour',amount:'1 350 DA',delivery:'🚚 Normal',status:'pending'}];
+function renderAdminOrders(){
+  const tb=document.querySelector('#admin-orders-table tbody');
+  if(!tb) return;
+  tb.innerHTML=adminOrders.map(o=>`<tr><td style="font-weight:700">${o.id}</td><td>${o.client}</td><td><span class="sm-logo-tag ${o.market}" style="position:static;display:inline-block">${o.market}</span></td><td style="font-weight:600">${o.amount}</td><td>${o.delivery}</td><td>${statusLabels[o.status]}</td></tr>`).join('');
+  const tb2=document.getElementById('all-orders-tbody');
+  if(tb2) tb2.innerHTML=adminOrders.map(o=>`<tr><td style="font-weight:700">${o.id}</td><td>${o.client}</td><td>10 Mai 2025</td><td style="font-weight:600">${o.amount}</td><td>${o.delivery}</td><td>${statusLabels[o.status]}</td></tr>`).join('');
+}
+function renderClients(){
+  const clients=[{name:'Karim Benali',email:'karim@ex.com',orders:47,spent:'128 000 DA',since:'Jan 2024',status:'delivered'},{name:'Sara Mansouri',email:'sara@ex.com',orders:32,spent:'87 400 DA',since:'Mar 2024',status:'delivering'},{name:'Omar Bouzid',email:'omar@ex.com',orders:18,spent:'42 100 DA',since:'Jun 2024',status:'preparing'},{name:'Nadia Khelil',email:'nadia@ex.com',orders:61,spent:'205 000 DA',since:'Nov 2023',status:'delivered'},{name:'Amira Tabet',email:'amira@ex.com',orders:9,spent:'18 500 DA',since:'Jan 2025',status:'pending'}];
+  const tb=document.getElementById('clients-tbody');
+  if(!tb) return;
+  tb.innerHTML=clients.map(c=>`<tr><td style="font-weight:700">${c.name}</td><td style="color:var(--gray)">${c.email}</td><td style="text-align:center">${c.orders}</td><td style="font-weight:600;color:var(--green)">${c.spent}</td><td>${c.since}</td><td>${statusLabels[c.status]||''}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
